@@ -1,0 +1,80 @@
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('../fonts/SFProDisplay-Regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('../fonts/SFProDisplay-Medium.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('../fonts/SFProDisplay-Bold.woff') format('woff');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'SF Pro Display';
+    src: url('../fonts/SFProDisplay-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html, body {
+        font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        color: #1C1C1E;
+    }
+}
+
+@layer components {
+    .glass-panel {
+        @apply bg-white/50 backdrop-blur-2xl border border-white/65 ring-1 ring-inset ring-white/50 shadow-[0_8px_32px_rgba(31,38,135,0.08)];
+    }
+
+    .glass-subtle {
+        @apply bg-white/35 backdrop-blur-xl border border-white/55;
+    }
+
+    .glass-input {
+        @apply bg-white/55 backdrop-blur-md border border-white/70 text-[#1C1C1E] placeholder:text-slate-500/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] focus:bg-white/75 focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 transition-all;
+    }
+}
+
+@layer utilities {
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    .glass-panel, .glass-subtle {
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+}
