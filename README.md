@@ -1,59 +1,94 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+[readme.md](https://github.com/user-attachments/files/35541630/readme.md)
+# Sistem Informasi Manajemen Laundry Berbasis Web
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen operasional laundry yang dibangun menggunakan **Laravel**, **Laravel Breeze**, **Tailwind CSS**, dan **MySQL** untuk memenuhi proyek **ASAS KK RPL XII**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Autentikasi Multi-Role (Admin & Kasir):** Menggunakan sistem autentikasi Laravel Breeze dengan tampilan UI yang telah disesuaikan serta pembedaan hak akses dan tampilan dashboard berdasarkan kolom `role`.
+- **Dashboard Operasional:**
+  - **Admin:** Menampilkan total pendapatan, jumlah cucian *Proses*, jumlah cucian *Selesai*, jumlah paket layanan, dan transaksi terbaru.
+  - **Kasir:** Fokus pada panel antrean cucian harian dan tombol cepat pencatatan order baru.
+- **CRUD Data Layanan (`/layanan`):**
+  - **Admin** memiliki akses penuh untuk menambah, mengubah, dan menghapus paket layanan (contoh: *Reguler*, *Ekspres*, *Superkilat*) beserta proteksi relasi agar layanan yang masih dipakai transaksi tidak terhapus.
+  - **Kasir** hanya dapat melihat daftar layanan dan tarif (*read-only*).
+- **Order & Rekap Transaksi (`/transaksi`):**
+  - Pencatatan transaksi baru dengan pilihan layanan yang berelasi langsung ke tabel `layanans`.
+  - Perhitungan total biaya otomatis (`berat_kg × harga_per_kg`).
+  - Pembaruan status pengerjaan dari **Proses** menjadi **Selesai** dengan satu klik.
+  - Fitur pencarian pelanggan (nama/no. HP), filter status pengerjaan, dan ringkasan total omzet.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Skema Database & Relasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Aplikasi ini menggunakan 3 tabel utama:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **`users`** — Menyimpan data akun login dan kolom `role` (`enum: 'admin', 'kasir'`).
+2. **`layanans`** — Data master paket cuci (`id`, `nama_layanan`, `harga_per_kg`, `estimasi_waktu`).
+3. **`transaksis`** — Data order pelanggan (`id`, `layanan_id`, `nama_pelanggan`, `no_hp`, `berat_kg`, `total_harga`, `status_pengerjaan`).
 
-## Laravel Sponsors
+**Relasi Antartabel (One-to-Many):**
+- `Layanan` **`hasMany`** `Transaksi`
+- `Transaksi` **`belongsTo`** `Layanan` melalui foreign key `layanan_id` → `layanans.id` (`onUpdate('cascade')`, `onDelete('restrict')`).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Cara Instalasi & Menjalankan di Lokal
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Pastikan **PHP (>= 8.2)**, **Composer**, **Node.js**, dan **MySQL** (Laragon/XAMPP) sudah terpasang.
 
-## Contributing
+1. **Clone repository & masuk ke folder proyek:**
+   ```bash
+   git clone <url-repository-kamu>
+   cd laundry-app
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+2. **Install dependensi PHP dan JavaScript:**
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Code of Conduct
+3. **Konfigurasi file `.env`:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan pengaturan database di `.env` (buat database `db_laundry` terlebih dahulu di phpMyAdmin/HeidiSQL):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=db_laundry
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. **Jalankan migration dan seeder:**
+   ```bash
+   php artisan migrate --seed
+   ```
 
-## Security Vulnerabilities
+5. **Jalankan server pengembangan (buka 2 terminal):**
+   - Terminal 1 (compile aset Tailwind):
+     ```bash
+     npm run dev
+     ```
+   - Terminal 2 (server Laravel):
+     ```bash
+     php artisan serve
+     ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+6. Buka browser dan akses **`http://127.0.0.1:8000`**.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Akun Demo Pengujian
+
+| Role | Email | Password | Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@laundry.com` | `password` | Dashboard omzet, CRUD penuh Layanan, Order & Rekap Transaksi |
+| **Kasir** | `kasir@laundry.com` | `password` | Dashboard kasir, lihat Layanan (*read-only*), Order & Rekap Transaksi |
